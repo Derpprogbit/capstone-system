@@ -1,5 +1,5 @@
 // FILE: src/components/Navbar.js
-// PURPOSE: Top desktop bar, mobile bottom bar, GNC seal, theme toggle, and profile menu.
+// PURPOSE: Top desktop navigation, mobile bottom bar, theme toggle, and profile/logout menu.
 
 'use client';
 
@@ -15,11 +15,11 @@ export default function Navbar({ profile, dark, onToggleTheme }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [logoError, setLogoError] = useState(false);
 
-  // Signs the user out and returns to the login page
+  // Sign out and send user back to the login page
   async function handleLogout() {
     await supabase.auth.signOut();
     setMenuOpen(false);
-    router.push('/login');
+    router.replace('/login');
   }
 
   const navItems = [
@@ -32,7 +32,7 @@ export default function Navbar({ profile, dark, onToggleTheme }) {
     <>
       <header className="sticky top-0 z-30 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          {/* Left: GNC Seal + System Title */}
+          {/* Left: GNC Logo + Portal Name */}
           <Link href="/" className="flex items-center gap-3">
             {!logoError ? (
               <img src="/gnc-logo.png" alt="GNC Seal" onError={() => setLogoError(true)} className="w-9 h-9 rounded-full object-contain" />
@@ -65,36 +65,33 @@ export default function Navbar({ profile, dark, onToggleTheme }) {
             })}
           </nav>
 
-          {/* Right: Theme Toggle & Profile Dropdown */}
+          {/* Right: Theme Toggle + Logged-In User Dropdown */}
           <div className="flex items-center gap-2">
-            {/* Button to toggle Light / Dark theme */}
+            {/* Button to switch Light / Dark theme */}
             <button onClick={onToggleTheme} aria-label="Toggle Theme" className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">
               {dark ? <Sun className="w-4 h-4 text-[#C59B27]" /> : <Moon className="w-4 h-4 text-slate-600" />}
             </button>
 
-            {profile ? (
-              <div className="relative">
-                {/* Button to open Profile menu */}
-                <button onClick={() => setMenuOpen(!menuOpen)} className="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800">
-                  <div className={`w-7 h-7 rounded-md text-white text-xs font-bold flex items-center justify-center ${profile.role === 'admin' ? 'bg-[#A31D1D]' : 'bg-[#0F4C25]'}`}>
-                    {profile.full_name?.[0]?.toUpperCase() || 'U'}
-                  </div>
-                  <span className="hidden sm:inline text-xs font-semibold">{profile.full_name}</span>
-                </button>
+            <div className="relative">
+              {/* Button to open Profile & Logout menu */}
+              <button onClick={() => setMenuOpen(!menuOpen)} className="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800">
+                <div className={`w-7 h-7 rounded-md text-white text-xs font-bold flex items-center justify-center ${profile?.role === 'admin' ? 'bg-[#A31D1D]' : 'bg-[#0F4C25]'}`}>
+                  {profile?.full_name?.[0]?.toUpperCase() || 'U'}
+                </div>
+                <span className="hidden sm:inline text-xs font-semibold">{profile?.full_name}</span>
+              </button>
 
-                {menuOpen && (
-                  <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg py-1.5 z-50 text-xs">
-                    <Link href="/profile?tab=profile" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-800"><User className="w-3.5 h-3.5" /> My Profile</Link>
-                    <Link href="/profile?tab=dashboard" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-800"><LayoutDashboard className="w-3.5 h-3.5" /> Dashboard</Link>
-                    <Link href="/profile?tab=settings" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-800"><Settings className="w-3.5 h-3.5" /> Settings & Theme</Link>
-                    <hr className="my-1 border-slate-200 dark:border-slate-700" />
-                    <button onClick={handleLogout} className="w-full text-left flex items-center gap-2 px-3.5 py-2 text-[#A31D1D] hover:bg-red-50 dark:hover:bg-red-950/30 font-semibold"><LogOut className="w-3.5 h-3.5" /> Log Out</button>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <Link href="/login" className="px-3.5 py-2 rounded-lg bg-[#0F4C25] hover:bg-[#0A361A] text-white text-xs font-semibold">Sign In</Link>
-            )}
+              {menuOpen && (
+                <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg py-1.5 z-50 text-xs">
+                  <Link href="/profile?tab=profile" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-800"><User className="w-3.5 h-3.5" /> My Profile</Link>
+                  <Link href="/profile?tab=dashboard" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-800"><LayoutDashboard className="w-3.5 h-3.5" /> Dashboard</Link>
+                  <Link href="/profile?tab=settings" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-800"><Settings className="w-3.5 h-3.5" /> Settings</Link>
+                  <hr className="my-1 border-slate-200 dark:border-slate-700" />
+                  {/* Button to sign out and return to /login */}
+                  <button onClick={handleLogout} className="w-full text-left flex items-center gap-2 px-3.5 py-2 text-[#A31D1D] hover:bg-red-50 dark:hover:bg-red-950/30 font-semibold"><LogOut className="w-3.5 h-3.5" /> Log Out</button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </header>
@@ -111,9 +108,9 @@ export default function Navbar({ profile, dark, onToggleTheme }) {
             </Link>
           );
         })}
-        <Link href={profile ? '/profile?tab=dashboard' : '/login'} className="flex flex-col items-center justify-center gap-1 text-[11px] text-slate-500">
+        <Link href="/profile?tab=dashboard" className={`flex flex-col items-center justify-center gap-1 text-[11px] ${pathname === '/profile' ? 'text-[#0F4C25] dark:text-emerald-400 font-semibold' : 'text-slate-500'}`}>
           <User className="w-4 h-4" />
-          <span>{profile ? 'Profile' : 'Sign In'}</span>
+          <span>Profile</span>
         </Link>
       </nav>
     </>
